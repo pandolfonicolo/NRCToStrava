@@ -132,7 +132,6 @@ input::placeholder { color: #969c98; }
 }
 .status:not(:empty):not(.sr-only) + .alert { margin-top: .4rem; }
 
-.archive h2 { margin-bottom: .65rem; }
 .alternate-source, .results { border-top: 1px solid var(--line); margin-top: 1.25rem; }
 .alternate-source { padding-top: .35rem; }
 .alternate-source > summary { width: 100%; padding-block: .55rem; }

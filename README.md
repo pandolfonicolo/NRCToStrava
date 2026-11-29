@@ -18,7 +18,7 @@ The app opens in your browser. If needed, copy the local address printed in the 
 
 ## Try it with a sample run
 
-1. Under **Import a Nike archive**, choose [examples/sample-run.json](examples/sample-run.json). This is synthetic test data.
+1. Open **Import a Nike archive** and choose [examples/sample-run.json](examples/sample-run.json). This is synthetic test data.
 2. Click **Prepare runs**. The result should show one run ready.
 3. Click **Download TCX ZIP**. The archive contains one TCX file.
 

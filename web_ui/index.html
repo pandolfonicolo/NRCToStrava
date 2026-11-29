@@ -22,8 +22,23 @@
     <h1>Move your Nike runs to Strava</h1>
     <noscript><p class="alert" role="alert">Turn on JavaScript and reload to prepare your runs.</p></noscript>
 
-    <section class="archive" id="archive-options" aria-labelledby="archive-heading">
-      <h2 id="archive-heading">Import a Nike archive</h2>
+    <form id="nike-form">
+      <div class="label-row">
+        <label for="nike-token">Nike access token</label>
+        <button type="button" class="text-button" data-open-guide="token">How do I get one?</button>
+      </div>
+      <div class="fetch-row">
+        <input id="nike-token" type="password" placeholder="Paste your token" autocomplete="off" spellcheck="false" required>
+        <button class="button primary" type="submit">Fetch runs</button>
+      </div>
+      <div class="feedback">
+        <p id="nike-status" class="status" role="status" aria-atomic="true"></p>
+        <p id="nike-error" class="alert" role="alert" hidden></p>
+      </div>
+    </form>
+
+    <details class="alternate-source" id="archive-options">
+      <summary>Import a Nike archive</summary>
       <form id="files-form">
         <div id="drop-zone" class="drop-zone">
           <input id="files" type="file" accept=".json,.zip,.tcx" multiple hidden aria-label="Activity files">
@@ -41,29 +56,11 @@
           <ul id="file-list" class="file-list"></ul>
         </div>
         <div class="actions archive-actions">
-          <button id="prepare-runs" class="button primary" type="submit" disabled>Prepare runs</button>
+          <button id="prepare-runs" class="button secondary" type="submit" disabled>Prepare runs</button>
           <button class="text-button" type="button" data-open-guide="archive">Where do I get the archive?</button>
         </div>
         <div class="feedback">
           <p id="archive-status" class="status" role="status" aria-atomic="true"></p>
-        </div>
-      </form>
-    </section>
-
-    <details class="alternate-source">
-      <summary>Fetch from Nike with an access token</summary>
-      <form id="nike-form">
-        <div class="label-row">
-          <label for="nike-token">Nike access token</label>
-          <button type="button" class="text-button" data-open-guide="token">How do I get one?</button>
-        </div>
-        <div class="fetch-row">
-          <input id="nike-token" type="password" placeholder="Paste your token" autocomplete="off" spellcheck="false" required>
-          <button class="button secondary" type="submit">Fetch runs</button>
-        </div>
-        <div class="feedback">
-          <p id="nike-status" class="status" role="status" aria-atomic="true"></p>
-          <p id="nike-error" class="alert" role="alert" hidden></p>
         </div>
       </form>
     </details>

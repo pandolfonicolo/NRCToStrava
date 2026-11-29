@@ -17,7 +17,7 @@ const useToken = byId("use-token");
 const uploadResult = byId("strava-result");
 let sending = false;
 let state = {};
-let feedbackArea = "archive";
+let feedbackArea = "nike";
 let focusResults = false;
 let filesKey;
 let warningsKey;
