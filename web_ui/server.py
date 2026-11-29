@@ -226,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", (
-            "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
             "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
         ))
         for name, value in (extra or {}).items():
@@ -260,6 +260,8 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(200, "text/css; charset=utf-8", (ASSETS / "style.css").read_bytes())
         elif self.path == "/app.js":
             self.respond(200, "text/javascript; charset=utf-8", (ASSETS / "app.js").read_bytes())
+        elif self.path == "/favicon.ico":
+            self.respond(200, "image/vnd.microsoft.icon", (ASSETS / "favicon.ico").read_bytes())
         elif self.path == "/api/state":
             self.reply(200, self.server.app.snapshot())
         elif self.path == "/api/updated-token":

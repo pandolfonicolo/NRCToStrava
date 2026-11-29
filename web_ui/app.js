@@ -9,14 +9,16 @@ const nikeForm = byId("nike-form");
 const nikeSubmit = nikeForm.querySelector('button[type="submit"]');
 const stravaForm = byId("strava-form");
 const guide = byId("import-guide");
-const statusText = byId("status-text");
-const errorText = byId("error");
+const feedbackIds = { convert: "archive", nike: "nike", strava: "strava" };
 const trackResults = byId("track-results");
+const exportHeading = byId("export-heading");
 const runFile = byId("run-file");
 const useToken = byId("use-token");
 const uploadResult = byId("strava-result");
 let sending = false;
 let state = {};
+let feedbackArea = "archive";
+let focusResults = false;
 let filesKey;
 let warningsKey;
 let pollTimer;
@@ -47,12 +49,14 @@ async function post(path, data) {
   await request(path, options);
 }
 
-function setStatus(message, announceOnly = false) {
+function setStatus(message, announceOnly = false, area = feedbackArea) {
+  const statusText = byId(`${area}-status`);
   statusText.classList.toggle("sr-only", announceOnly);
   if (statusText.textContent !== message) statusText.textContent = message;
 }
 
-function setError(message) {
+function setError(message, area = feedbackArea) {
+  const errorText = byId(`${area}-error`);
   if (errorText.textContent === message) return;
   errorText.hidden = !message;
   errorText.textContent = message;
@@ -112,10 +116,15 @@ function render() {
     : "";
   useToken.hidden = !state.hasUpdatedToken;
   renderControls();
+  if (focusResults && !sending && !state.busy) {
+    focusResults = false;
+    if (result && !state.error) exportHeading.focus();
+  }
 }
 
 async function poll() {
   state = await (await request("state")).json();
+  if (!sending) feedbackArea = feedbackIds[state.operation] || feedbackArea;
   render();
 }
 
@@ -133,14 +142,18 @@ async function watch() {
   }
 }
 
-async function run(action) {
+async function run(operation, action) {
   if (sending || state.busy) return;
   clearTimeout(pollTimer);
+  setStatus("");
+  setError("");
+  feedbackArea = feedbackIds[operation];
   setError("");
   sending = true;
   renderControls();
   try {
     await action();
+    focusResults = operation !== "strava";
     state.busy = true;
     sending = false;
     await watch();
@@ -172,23 +185,23 @@ function selectFiles(files) {
     /\.(zip|json|tcx)$/i.test(file.name) && file.name.length <= 180 && file.size > 0);
   const size = accepted.reduce((total, file) => total + file.size, 0);
   if (accepted.length > 2000 || size > 168 * 1024 * 1024) {
-    setError("Choose up to 2,000 files or 168 MiB per import.");
+    setError("Choose up to 2,000 files or 168 MiB per import.", "archive");
     return;
   }
   if (!accepted.length) {
-    setError("Choose a non-empty ZIP, JSON or TCX file.");
+    setError("Choose a non-empty ZIP, JSON or TCX file.", "archive");
     return;
   }
   showSelection(accepted);
-  setStatus(byId("file-count").textContent + ".", true);
-  setError(accepted.length < files.length ? "Some files were empty or had an unsupported name or type." : "");
+  setStatus(byId("file-count").textContent + ".", true, "archive");
+  setError(accepted.length < files.length ? "Some files were empty or had an unsupported name or type." : "", "archive");
 }
 
 byId("choose-files").addEventListener("click", () => fileInput.click());
 byId("clear-files").addEventListener("click", () => {
   showSelection([]);
-  setStatus("Selection cleared.", true);
-  setError("");
+  setStatus("Selection cleared.", true, "archive");
+  setError("", "archive");
   byId("choose-files").focus();
 });
 fileInput.addEventListener("change", () => {
@@ -240,7 +253,7 @@ guide.addEventListener("close", () => {
 filesForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!selectedFiles.length) return;
-  run(async () => {
+  run("convert", async () => {
     setStatus("Preparing your selected files…");
     await post("prepare");
     for (const file of selectedFiles) {
@@ -257,7 +270,7 @@ filesForm.addEventListener("submit", (event) => {
 nikeForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const token = byId("nike-token");
-  run(async () => {
+  run("nike", async () => {
     setStatus("Connecting to Nike…");
     await post("nike", { token: token.value });
     token.value = "";
@@ -268,7 +281,7 @@ stravaForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const secret = byId("client-secret");
   const token = byId("refresh-token");
-  run(async () => {
+  run("strava", async () => {
     setStatus("Connecting to Strava…");
     await post("strava", {
       client_id: byId("client-id").value,
@@ -288,14 +301,14 @@ useToken.addEventListener("click", async () => {
     field.value = token;
     field.focus();
     field.select();
-    setStatus("The updated Strava refresh token is in the field. Save it if you need it after closing the tool.");
+    setStatus("The updated Strava refresh token is in the field. Save it if you need it after closing the tool.", false, "strava");
   } catch (error) {
-    setError(error.message);
+    setError(error.message, "strava");
   }
 });
 
 async function download(name) {
-  setError("");
+  setError("", "export");
   try {
     const response = await request("download/" + encodeURIComponent(name));
     const url = URL.createObjectURL(await response.blob());
@@ -307,7 +320,7 @@ async function download(name) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (error) {
-    setError(error.message);
+    setError(error.message, "export");
   }
 }
 

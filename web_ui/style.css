@@ -47,7 +47,7 @@ a { color: var(--ink); text-underline-offset: .2em; }
 .wordmark > span:not(.sr-only) { color: var(--muted); margin-inline: .12rem; }
 
 main.shell { padding-block: clamp(2.5rem, 8vw, 4.5rem) 4rem; }
-h1 { font-size: clamp(1.75rem, 5vw, 2.2rem); font-weight: 660; line-height: 1.18; letter-spacing: -.036em; margin-bottom: 1.55rem; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.2rem); font-weight: 660; line-height: 1.18; letter-spacing: -.036em; margin-bottom: 1.55rem; text-wrap: balance; }
 h2 { font-size: 1.03rem; font-weight: 660; letter-spacing: -.016em; }
 h3 { font-size: .92rem; font-weight: 660; }
 label, .label-row { font-size: .88rem; font-weight: 620; }
@@ -60,6 +60,7 @@ label, .label-row { font-size: .88rem; font-weight: 620; }
   flex-wrap: wrap;
   gap: .28rem .7rem;
 }
+.label-row, .selection-heading { align-items: center; }
 .label-row { margin-bottom: .48rem; }
 .fetch-row { display: flex; align-items: stretch; gap: .5rem; }
 .fetch-row input, .fetch-row select { flex: 1; }
@@ -108,7 +109,9 @@ input::placeholder { color: #969c98; }
 .secondary:hover:not(:disabled) { background: #272b2a; }
 .button:disabled { color: var(--muted); background: #202423; border-color: var(--line); cursor: not-allowed; }
 .text-button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--muted);
   padding: .16rem 0;
   text-align: left;
@@ -129,7 +132,12 @@ input::placeholder { color: #969c98; }
 }
 .status:not(:empty):not(.sr-only) + .alert { margin-top: .4rem; }
 
-.results, .archive { border-top: 1px solid var(--line); margin-top: 1.55rem; padding-top: .9rem; }
+.archive h2 { margin-bottom: .65rem; }
+.alternate-source, .results { border-top: 1px solid var(--line); margin-top: 1.25rem; }
+.alternate-source { padding-top: .35rem; }
+.alternate-source > summary { width: 100%; padding-block: .55rem; }
+.results { padding-top: .9rem; }
+.result-head h2 { scroll-margin-block-start: 1rem; }
 .results > * + * { margin-top: .7rem; }
 .counts strong { font-weight: 640; color: var(--ink); font-variant-numeric: tabular-nums; }
 .counts span { margin-inline: .18rem; }
@@ -185,6 +193,17 @@ dialog::backdrop { background: #080909ae; }
 .guide-content li + li { margin-top: .33rem; }
 .guide-content strong, .guide-content code { color: var(--ink); }
 .guide-content section:focus-visible { outline-offset: 5px; border-radius: .2rem; }
+
+@media (any-pointer: coarse), (max-width: 480px) {
+  .button, .text-button, summary, input[type="text"], input[type="password"], select { min-height: 2.75rem; }
+  .text-button, summary { min-width: 2.75rem; }
+  summary { padding-block: .7rem; }
+  input[type="text"], input[type="password"], select { font-size: 1rem; }
+}
+
+@media (hover: none) {
+  .drop-hint { display: none; }
+}
 
 @media (max-width: 345px) {
   .fetch-row { flex-wrap: wrap; }
