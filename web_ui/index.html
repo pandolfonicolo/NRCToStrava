@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="nrc-session" content="__NRC_SESSION__">
   <title>NRC to Strava</title>
+  <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
@@ -18,28 +19,55 @@
   </header>
 
   <main class="shell" id="main">
-    <h1>Download from Nike</h1>
-    <noscript><p class="alert" role="alert">Turn on JavaScript and reload to download your runs.</p></noscript>
+    <h1>Move your Nike runs to Strava</h1>
+    <noscript><p class="alert" role="alert">Turn on JavaScript and reload to prepare your runs.</p></noscript>
 
-    <form id="nike-form" class="nike-form">
+    <form id="nike-form">
       <div class="label-row">
         <label for="nike-token">Nike access token</label>
         <button type="button" class="text-button" data-open-guide="token">How do I get one?</button>
       </div>
       <div class="fetch-row">
         <input id="nike-token" type="password" placeholder="Paste your token" autocomplete="off" spellcheck="false" required>
-        <button class="button primary source-button" type="submit">Fetch runs</button>
+        <button class="button primary" type="submit">Fetch runs</button>
+      </div>
+      <div class="feedback">
+        <p id="nike-status" class="status" role="status" aria-atomic="true"></p>
+        <p id="nike-error" class="alert" role="alert" hidden></p>
       </div>
     </form>
 
-    <div class="feedback" id="feedback">
-      <p id="status-text" class="status" role="status" aria-atomic="true"></p>
-      <p id="error" class="alert" role="alert" hidden></p>
-    </div>
+    <details class="alternate-source" id="archive-options">
+      <summary>Import a Nike archive</summary>
+      <form id="files-form">
+        <div id="drop-zone" class="drop-zone">
+          <input id="files" type="file" accept=".json,.zip,.tcx" multiple hidden aria-label="Activity files">
+          <button id="choose-files" class="button secondary" type="button" aria-describedby="archive-types archive-error">Choose files</button>
+          <span id="archive-types" class="caption">ZIP, JSON or TCX<span class="drop-hint"> · drag and drop supported</span></span>
+        </div>
+        <div class="feedback">
+          <p id="archive-error" class="alert" role="alert" hidden></p>
+        </div>
+        <div id="file-selection" class="file-selection" hidden>
+          <div class="selection-heading">
+            <span id="file-count"></span>
+            <button id="clear-files" class="text-button" type="button">Clear</button>
+          </div>
+          <ul id="file-list" class="file-list"></ul>
+        </div>
+        <div class="actions archive-actions">
+          <button id="prepare-runs" class="button secondary" type="submit" disabled>Prepare runs</button>
+          <button class="text-button" type="button" data-open-guide="archive">Where do I get the archive?</button>
+        </div>
+        <div class="feedback">
+          <p id="archive-status" class="status" role="status" aria-atomic="true"></p>
+        </div>
+      </form>
+    </details>
 
     <section id="track-results" class="results" aria-labelledby="export-heading" hidden>
       <div class="result-head">
-        <h2 id="export-heading">Your runs</h2>
+        <h2 id="export-heading" tabindex="-1">Your runs</h2>
         <p class="caption counts"><strong id="ready">0</strong> ready <span aria-hidden="true">/</span> <strong id="skipped">0</strong> skipped</p>
       </div>
       <p id="previous-results" class="caption" hidden>Showing the previous batch.</p>
@@ -47,6 +75,7 @@
         <button id="download-all" class="button primary" type="button" disabled>Download TCX ZIP</button>
         <a class="button secondary" href="https://www.strava.com/upload/select" target="_blank" rel="noopener noreferrer">Open Strava uploader <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a>
       </div>
+      <p id="export-error" class="alert" role="alert" hidden></p>
 
       <details id="skip-details" hidden>
         <summary>Skipped runs</summary>
@@ -75,31 +104,13 @@
             <button id="strava-submit" class="button secondary" type="submit" disabled>Upload private runs</button>
             <button id="use-token" class="text-button" type="button" hidden>Use updated refresh token</button>
           </div>
+          <div class="feedback">
+            <p id="strava-status" class="status" role="status" aria-atomic="true"></p>
+            <p id="strava-error" class="alert" role="alert" hidden></p>
+          </div>
         </form>
       </details>
     </section>
-
-    <details class="archive" id="archive-options">
-      <summary>Import an existing archive</summary>
-      <form id="files-form">
-        <div id="drop-zone" class="drop-zone">
-          <input id="files" type="file" accept=".json,.zip,.tcx" multiple hidden aria-label="Activity files">
-          <button id="choose-files" class="button secondary" type="button">Choose files</button>
-          <span class="caption">or drop ZIP, JSON or TCX files here</span>
-        </div>
-        <div id="file-selection" class="file-selection" hidden>
-          <div class="selection-heading">
-            <span id="file-count"></span>
-            <button id="clear-files" class="text-button" type="button">Clear</button>
-          </div>
-          <ul id="file-list" class="file-list"></ul>
-        </div>
-        <div class="actions archive-actions">
-          <button id="prepare-runs" class="button secondary source-button" type="submit" disabled>Prepare runs</button>
-          <button class="text-button" type="button" data-open-guide="archive">Where do I get the archive?</button>
-        </div>
-      </form>
-    </details>
   </main>
 
   <dialog id="import-guide" aria-labelledby="guide-title">
@@ -117,11 +128,11 @@
           <li>Filter by <code>api.nike.com</code>. Open a signed-in request and go to <strong>Headers → Request Headers</strong>.</li>
           <li>If you see <code>Authorization: Bearer …</code>, copy the value after <code>Bearer</code> into the token field here, then select <strong>Fetch runs</strong>.</li>
         </ol>
-        <p>The token is a temporary credential. If the header is missing or Nike rejects the token, use the archive method below.</p>
+        <p>The token is a temporary credential. If the header is missing or Nike rejects the token, use the archive import option.</p>
       </section>
       <section id="archive-guide" aria-labelledby="archive-title" tabindex="-1">
         <h3 id="archive-title">Request your Nike archive</h3>
-        <p>In Nike account settings, go to <strong>Privacy → Download Your Data</strong>, or use <a href="https://www.nike.com/help/privacy" target="_blank" rel="noopener noreferrer">Nike’s privacy form<span class="sr-only"> (opens in a new tab)</span></a>. Select the ZIP you receive under <strong>Import an existing archive</strong>.</p>
+        <p>In Nike account settings, go to <strong>Privacy → Download Your Data</strong>, or use <a href="https://www.nike.com/help/privacy" target="_blank" rel="noopener noreferrer">Nike’s privacy form<span class="sr-only"> (opens in a new tab)</span></a>. Select the ZIP you receive under <strong>Import a Nike archive</strong>.</p>
       </section>
     </div>
   </dialog>
