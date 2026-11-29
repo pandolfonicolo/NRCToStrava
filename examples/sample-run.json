@@ -1,0 +1,26 @@
+{
+  "id": "sample-run",
+  "start_epoch_ms": 1769860800123,
+  "active_duration_ms": 30000,
+  "summaries": [
+    {"metric": "distance", "value": 0.05},
+    {"metric": "calories", "value": 4}
+  ],
+  "metrics": [
+    {"type": "latitude", "values": [
+      {"start_epoch_ms": 1769860800123, "value": 45.0},
+      {"start_epoch_ms": 1769860815123, "value": 45.0002},
+      {"start_epoch_ms": 1769860830123, "value": 45.0004}
+    ]},
+    {"type": "longitude", "values": [
+      {"start_epoch_ms": 1769860800123, "value": 10.0},
+      {"start_epoch_ms": 1769860815123, "value": 10.0001},
+      {"start_epoch_ms": 1769860830123, "value": 10.0002}
+    ]},
+    {"type": "distance", "values": [
+      {"start_epoch_ms": 1769860800123, "value": 0},
+      {"start_epoch_ms": 1769860815123, "value": 0.025},
+      {"start_epoch_ms": 1769860830123, "value": 0.025}
+    ]}
+  ]
+}

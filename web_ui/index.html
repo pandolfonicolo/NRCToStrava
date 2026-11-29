@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="nrc-session" content="__NRC_SESSION__">
+  <title>NRC to Strava</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="site-header">
+    <div class="shell topbar">
+      <div class="wordmark">NRC <span aria-hidden="true">→</span><span class="sr-only">to</span> Strava</div>
+      <button type="button" class="text-button" data-open-guide>Help</button>
+    </div>
+  </header>
+
+  <main class="shell" id="main">
+    <h1>Download from Nike</h1>
+    <noscript><p class="alert" role="alert">Turn on JavaScript and reload to download your runs.</p></noscript>
+
+    <form id="nike-form" class="nike-form">
+      <div class="label-row">
+        <label for="nike-token">Nike access token</label>
+        <button type="button" class="text-button" data-open-guide="token">How do I get one?</button>
+      </div>
+      <div class="fetch-row">
+        <input id="nike-token" type="password" placeholder="Paste your token" autocomplete="off" spellcheck="false" required>
+        <button class="button primary source-button" type="submit">Fetch runs</button>
+      </div>
+    </form>
+
+    <div class="feedback" id="feedback">
+      <p id="status-text" class="status" role="status" aria-atomic="true"></p>
+      <p id="error" class="alert" role="alert" hidden></p>
+    </div>
+
+    <section id="track-results" class="results" aria-labelledby="export-heading" hidden>
+      <div class="result-head">
+        <h2 id="export-heading">Your runs</h2>
+        <p class="caption counts"><strong id="ready">0</strong> ready <span aria-hidden="true">/</span> <strong id="skipped">0</strong> skipped</p>
+      </div>
+      <p id="previous-results" class="caption" hidden>Showing the previous batch.</p>
+      <div class="actions export-actions">
+        <button id="download-all" class="button primary" type="button" disabled>Download TCX ZIP</button>
+        <a class="button secondary" href="https://www.strava.com/upload/select" target="_blank" rel="noopener noreferrer">Open Strava uploader <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a>
+      </div>
+
+      <details id="skip-details" hidden>
+        <summary>Skipped runs</summary>
+        <ul id="skip-reasons"></ul>
+      </details>
+      <details id="single-details" hidden>
+        <summary>Download one run</summary>
+        <label for="run-file">TCX file</label>
+        <div class="fetch-row">
+          <select id="run-file"></select>
+          <button id="download-one" class="button secondary" type="button">Download</button>
+        </div>
+      </details>
+      <details class="api-settings" id="batch-details">
+        <summary>Upload through the Strava API</summary>
+        <form id="strava-form" class="api-form">
+          <p class="caption">Use an app and a refresh token with activity write access. Uploads are private.</p>
+          <label for="client-id">Client ID</label>
+          <input id="client-id" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" required>
+          <label for="client-secret">Client secret</label>
+          <input id="client-secret" type="password" autocomplete="off" spellcheck="false" required>
+          <label for="refresh-token">Refresh token</label>
+          <input id="refresh-token" type="password" autocomplete="off" spellcheck="false" required>
+          <p id="strava-result" class="caption" hidden></p>
+          <div class="actions">
+            <button id="strava-submit" class="button secondary" type="submit" disabled>Upload private runs</button>
+            <button id="use-token" class="text-button" type="button" hidden>Use updated refresh token</button>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <details class="archive" id="archive-options">
+      <summary>Import an existing archive</summary>
+      <form id="files-form">
+        <div id="drop-zone" class="drop-zone">
+          <input id="files" type="file" accept=".json,.zip,.tcx" multiple hidden aria-label="Activity files">
+          <button id="choose-files" class="button secondary" type="button">Choose files</button>
+          <span class="caption">or drop ZIP, JSON or TCX files here</span>
+        </div>
+        <div id="file-selection" class="file-selection" hidden>
+          <div class="selection-heading">
+            <span id="file-count"></span>
+            <button id="clear-files" class="text-button" type="button">Clear</button>
+          </div>
+          <ul id="file-list" class="file-list"></ul>
+        </div>
+        <div class="actions archive-actions">
+          <button id="prepare-runs" class="button secondary source-button" type="submit" disabled>Prepare runs</button>
+          <button class="text-button" type="button" data-open-guide="archive">Where do I get the archive?</button>
+        </div>
+      </form>
+    </details>
+  </main>
+
+  <dialog id="import-guide" aria-labelledby="guide-title">
+    <header class="dialog-header">
+      <h2 id="guide-title">Help</h2>
+      <form method="dialog">
+        <button type="submit" class="text-button" aria-label="Close help" autofocus>Close</button>
+      </form>
+    </header>
+    <div class="guide-content">
+      <section id="token-guide" aria-labelledby="token-title" tabindex="-1">
+        <h3 id="token-title">Find a Nike access token</h3>
+        <ol>
+          <li>Sign in to Nike.com in Chrome. Open Developer Tools → <strong>Network</strong> and reload your account page.</li>
+          <li>Filter by <code>api.nike.com</code>. Open a signed-in request and go to <strong>Headers → Request Headers</strong>.</li>
+          <li>If you see <code>Authorization: Bearer …</code>, copy the value after <code>Bearer</code> into the token field here, then select <strong>Fetch runs</strong>.</li>
+        </ol>
+        <p>The token is a temporary credential. If the header is missing or Nike rejects the token, use the archive method below.</p>
+      </section>
+      <section id="archive-guide" aria-labelledby="archive-title" tabindex="-1">
+        <h3 id="archive-title">Request your Nike archive</h3>
+        <p>In Nike account settings, go to <strong>Privacy → Download Your Data</strong>, or use <a href="https://www.nike.com/help/privacy" target="_blank" rel="noopener noreferrer">Nike’s privacy form<span class="sr-only"> (opens in a new tab)</span></a>. Select the ZIP you receive under <strong>Import an existing archive</strong>.</p>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>
